@@ -166,6 +166,7 @@
 //   }
 // }
 
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -334,8 +335,23 @@ class _TaskDetailsState extends State<TaskDetails> {
                   padding: const EdgeInsets.all(16),
                   child: ListView(
                     children: [
-                      Image.asset('assets/images/image1.png', height: 150),
-                      const SizedBox(height: 10),
+                      if (task.imagePath != null && task.imagePath!.isNotEmpty)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.file(
+                            File(task.imagePath!),
+                            height: 225,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => Image.asset(
+                              'assets/images/image1.png',
+                              height: 150,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        )
+                      else
+                        Image.asset('assets/images/image1.png', height: 150),
+                      const SizedBox(height: 20),
                       // Title
                       _isEditMode
                           ? TextFormField(

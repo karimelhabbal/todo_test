@@ -6,11 +6,14 @@ import 'package:todo_test/controller/home/home_cubit.dart';
 import 'package:todo_test/data/repository/task_app_repo.dart';
 import './view/screens/onboarding.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  final repo = FakeTasksRepo();
+  await repo.init();
 
   runApp(
-    MyApp(repo: FakeTasksRepo()),
+    MyApp(repo: repo),
   );
 }
 

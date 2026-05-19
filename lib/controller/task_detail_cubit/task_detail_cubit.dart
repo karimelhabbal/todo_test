@@ -71,6 +71,7 @@ class TaskDetailsCubit extends Cubit<TaskDetailsState> {
         taskDueDate: dueDate,
         taskPriority: priority,
         taskStatus: status,
+        imagePath: currentTask.imagePath,
       );
       emit(TaskDetailsLoaded(updatedTask));
       emit(TaskDetailsUpdateSuccess('Task updated successfully'));

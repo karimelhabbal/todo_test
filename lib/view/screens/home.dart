@@ -61,55 +61,65 @@ class Home extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: BlocBuilder<HomeCubit, HomeState>(
             builder: (context, state) {
-              return SingleChildScrollView(
-                child: Column(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'My Tasks',
-                          style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.bold),
-                        ),
-                        SizedBox(height: 10),
-                        SizedBox(
-                          height: 40,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: List.generate(
-                              HomeCubit.categories.length,
-                              (index) {
-                                final selected = index == state.selectedCategoryIndex;
-                                return FilterChip(
-                                  side: BorderSide.none,
-                                  color: WidgetStatePropertyAll(
-                                    selected ? AppColor.main : Colors.grey[200],
-                                  ),
-                                  labelStyle: TextStyle(
-                                    color: selected ? Colors.white : Colors.grey,
-                                  ),
-                                  selectedColor: selected ? AppColor.main : Colors.grey,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(24),
-                                  ),
-                                  label: Text(
-                                    HomeCubit.categories[index].label,
-                                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-                                  ),
-                                  onSelected: (_) {
-                                    context.read<HomeCubit>().categorySelected(index);
-                                  },
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                      ],
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Search Bar
+                  TextField(
+                    onChanged: (value) => context.read<HomeCubit>().searchChanged(value),
+                    decoration: InputDecoration(
+                      hintText: 'Search tasks...',
+                      prefixIcon: const Icon(Icons.search),
+                      filled: true,
+                      fillColor: Colors.grey[100],
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
                     ),
-
-                    _TasksList(state: state),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'My Tasks',
+                    style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 40,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: HomeCubit.categories.length,
+                      separatorBuilder: (context, index) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final selected = index == state.selectedCategoryIndex;
+                        return FilterChip(
+                          side: BorderSide.none,
+                          color: WidgetStatePropertyAll(
+                            selected ? AppColor.main : Colors.grey[200],
+                          ),
+                          labelStyle: TextStyle(
+                            color: selected ? Colors.white : Colors.grey,
+                          ),
+                          selectedColor: selected ? AppColor.main : Colors.grey,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          label: Text(
+                            HomeCubit.categories[index].label,
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                          onSelected: (_) {
+                            context.read<HomeCubit>().categorySelected(index);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: _TasksList(state: state),
+                  ),
+                ],
               );
             },
           ),
@@ -197,20 +207,48 @@ class _TasksList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 500,
-      child: state.tasksError != null
-          ? Center(
-              child: Text('Can\'t load tasks'),
-            )
-          : state.tasksLoading
-          ? Center(
-              child: CircularProgressIndicator(),
-            )
-          : ListView.builder(
-              itemCount: state.tasks.length,
-              itemBuilder: (context, index) => TaskTile(task: state.tasks[index]),
+    if (state.tasksError != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 48, color: Colors.red),
+            const SizedBox(height: 10),
+            Text('Error: ${state.tasksError}'),
+            ElevatedButton(
+              onPressed: () => context.read<HomeCubit>().loadtasks(),
+              child: const Text('Retry'),
             ),
+          ],
+        ),
+      );
+    }
+
+    if (state.tasksLoading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    if (state.tasks.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.assignment_late_outlined, size: 64, color: Colors.grey[300]),
+            const SizedBox(height: 10),
+            Text(
+              'No tasks found',
+              style: TextStyle(color: Colors.grey[500], fontSize: 16),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      itemCount: state.tasks.length,
+      itemBuilder: (context, index) => TaskTile(task: state.tasks[index]),
     );
   }
 }

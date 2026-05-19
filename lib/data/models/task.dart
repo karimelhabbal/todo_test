@@ -48,6 +48,7 @@ class Task {
   final DateTime taskDueDate;
   final TaskPriority taskPriority;
   final TaskStatus taskStatus;
+  final String? imagePath;
 
   Task({
     required this.id,
@@ -57,6 +58,7 @@ class Task {
     required this.taskDueDate,
     required this.taskPriority,
     required this.taskStatus,
+    this.imagePath,
   });
 
   Task copyWith({
@@ -67,6 +69,7 @@ class Task {
     DateTime? taskDueDate,
     TaskPriority? taskPriority,
     TaskStatus? taskStatus,
+    String? imagePath,
   }) {
     return Task(
       id: id ?? this.id,
@@ -76,6 +79,7 @@ class Task {
       taskDueDate: taskDueDate ?? this.taskDueDate,
       taskPriority: taskPriority ?? this.taskPriority,
       taskStatus: taskStatus ?? this.taskStatus,
+      imagePath: imagePath ?? this.imagePath,
     );
   }
 
@@ -88,6 +92,7 @@ class Task {
       'taskDueDate': taskDueDate.toIso8601String(),
       'taskPriority': taskPriority.toJson(),
       'taskStatus': taskStatus.toJson(),
+      'imagePath': imagePath,
     };
   }
 
@@ -98,9 +103,9 @@ class Task {
       taskTitle: map['taskTitle'] as String,
       taskDesc: map['taskDesc'] as String,
       taskDueDate: map['taskDueDate'] != null ? DateTime.parse(map['taskDueDate']) : DateTime.now(),
-
       taskPriority: TaskPriority.fromString(map['taskPriority'] as String?),
       taskStatus: TaskStatus.fromString(map['taskStatus'] as String?),
+      imagePath: map['imagePath'] as String?,
     );
   }
 

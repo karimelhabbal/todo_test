@@ -21,11 +21,25 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(tasksLoading: true));
     try {
       final status = categories[state.selectedCategoryIndex].status;
-      final list = await _repository.fetchTasks(status: status);
+      var list = await _repository.fetchTasks(status: status);
+      
+      if (state.searchQuery.isNotEmpty) {
+        final query = state.searchQuery.toLowerCase();
+        list = list.where((task) {
+          return task.taskTitle.toLowerCase().contains(query) ||
+                 task.taskDesc.toLowerCase().contains(query);
+        }).toList();
+      }
+      
       emit(state.copyWith(tasks: list, tasksLoading: false));
     } catch (e) {
       emit(state.copyWith(tasksLoading: false, tasksError: e.toString()));
     }
+  }
+
+  void searchChanged(String query) {
+    emit(state.copyWith(searchQuery: query));
+    loadtasks();
   }
 
   void categorySelected(int index) {
